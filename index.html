@@ -16,6 +16,21 @@
   <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-sky-600 selection:text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      window.addEventListener('load', function () {
+        setTimeout(function () {
+          var root = document.getElementById('root');
+          if (root && root.childElementCount === 0) {
+            root.innerHTML =
+              '<div style="max-width:560px;margin:48px auto;padding:24px;font-family:system-ui,sans-serif;border:1px solid #cbd5e1;border-radius:12px;background:#ffffff;color:#0f172a;line-height:1.5">' +
+              '<h1 style="font-size:18px;font-weight:700;margin:0 0 8px">BoardPrep 10 needs the compiled build on GitHub Pages</h1>' +
+              '<p style="font-size:14px;color:#475569;margin:0 0 12px">Your site is currently serving the unbuilt source files instead of the compiled <code>dist/</code> folder.</p>' +
+              '<p style="font-size:14px;color:#334155;margin:0">In your GitHub repository, open <strong>Settings &rarr; Pages &rarr; Build and deployment</strong> and change <strong>Source</strong> to <strong>GitHub Actions</strong>, then re-run the deploy workflow.</p>' +
+              '</div>';
+          }
+        }, 1200);
+      });
+    </script>
   </body>
 </html>
 
