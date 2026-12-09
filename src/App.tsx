@@ -47,17 +47,25 @@ function formatTimeNow(): string {
 export default function App() {
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
-    const saved = localStorage.getItem('boardprep-theme');
-    if (saved === 'dark') return true;
-    if (saved === 'light') return false;
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    try {
+      const saved = localStorage.getItem('boardprep-theme');
+      if (saved === 'dark') return true;
+      if (saved === 'light') return false;
+      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    } catch {
+      return false;
+    }
   });
 
   const [language, setLanguage] = useState<AppLanguage>(() => {
     if (typeof window === 'undefined') return 'en';
-    const saved = localStorage.getItem('boardprep-lang');
-    if (saved === 'en' || saved === 'bn' || saved === 'hi') return saved;
-    return 'en';
+    try {
+      const saved = localStorage.getItem('boardprep-lang');
+      if (saved === 'en' || saved === 'bn' || saved === 'hi') return saved;
+      return 'en';
+    } catch {
+      return 'en';
+    }
   });
 
   const [activeCategory, setActiveCategory] = useState<MainCategory>('mock-tests');
@@ -103,15 +111,22 @@ export default function App() {
     const root = document.documentElement;
     if (darkMode) {
       root.classList.add('dark');
-      localStorage.setItem('boardprep-theme', 'dark');
     } else {
       root.classList.remove('dark');
-      localStorage.setItem('boardprep-theme', 'light');
+    }
+    try {
+      localStorage.setItem('boardprep-theme', darkMode ? 'dark' : 'light');
+    } catch {
+      // Ignore storage restrictions
     }
   }, [darkMode]);
 
   useEffect(() => {
-    localStorage.setItem('boardprep-lang', language);
+    try {
+      localStorage.setItem('boardprep-lang', language);
+    } catch {
+      // Ignore storage restrictions
+    }
     document.documentElement.lang = language;
   }, [language]);
 
@@ -223,6 +238,11 @@ export default function App() {
       });
 
       if (!response.ok) {
+        if (response.status === 404 || response.status === 405) {
+          throw new Error(
+            'Live Gemini AI Tutor requires the Node backend server (static GitHub Pages hosting supports all Mock Tests, Timed Quizzes, Flashcards, Important Questions, PYQs, and PDF downloads offline).'
+          );
+        }
         const errData = await response.json().catch(() => ({}));
         throw new Error(
           errData.error || `Request failed with status ${response.status}`

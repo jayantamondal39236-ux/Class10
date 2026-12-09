@@ -334,26 +334,31 @@ export function Interactive3DBackground({
     scene.add(waveInstanced);
 
     if (renderer) {
-      renderer.outputColorSpace = THREE.SRGBColorSpace;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.05;
-      renderer.setPixelRatio(
-        isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2)
-      );
-      renderer.setSize(window.innerWidth, window.innerHeight);
+      try {
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.05;
+        renderer.setPixelRatio(
+          isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2)
+        );
+        renderer.setSize(window.innerWidth, window.innerHeight);
 
-      const pmremGenerator = new THREE.PMREMGenerator(renderer);
-      envTexture = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
-      scene.environment = envTexture;
-      pmremGenerator.dispose();
+        const pmremGenerator = new THREE.PMREMGenerator(renderer);
+        envTexture = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+        scene.environment = envTexture;
+        pmremGenerator.dispose();
 
-      mountEl.appendChild(renderer.domElement);
-      renderer.domElement.style.display = 'block';
-      renderer.domElement.style.width = '100%';
-      renderer.domElement.style.height = '100%';
+        mountEl.appendChild(renderer.domElement);
+        renderer.domElement.style.display = 'block';
+        renderer.domElement.style.width = '100%';
+        renderer.domElement.style.height = '100%';
 
-      if (!isSoftwareGl) {
-        renderer.compile(scene, camera);
+        if (!isSoftwareGl) {
+          renderer.compile(scene, camera);
+        }
+      } catch {
+        renderer.dispose();
+        renderer = null;
       }
     }
 
@@ -591,7 +596,11 @@ export function Interactive3DBackground({
         accentLight.position.x = pointer.smoothNx * 9;
         accentLight.position.y = 2.2 + pointer.smoothNy * 4;
 
-        renderer.render(scene, camera);
+        try {
+          renderer.render(scene, camera);
+        } catch {
+          contextLost = true;
+        }
       }
 
       if (isSoftwareGl && renderer) {
